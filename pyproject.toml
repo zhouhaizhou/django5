@@ -1,0 +1,26 @@
+[project]
+name = "django5"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "周海洲",email = "zhz02363782@alibaba-inc.com"}
+]
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "django (>=5.2.8,<6.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[[tool.poetry.source]]
+name = "tuna"
+url = "https://pypi.tuna.tsinghua.edu.cn/simple/"
+priority = "supplemental"
+
+
+[tool.poetry.dependencies]
+django = {source = "tuna"}
