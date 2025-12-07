@@ -15,8 +15,9 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path,include
 from django.shortcuts import HttpResponse
+from book import views
 
 # https://www.baidu.com/s?wd=python
 # URL 与视图的映射
@@ -26,5 +27,9 @@ def index(request):
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',index)
+    path('',index),
+    path('book',views.book_detail_query_string),
+    path('book/<int:book_id>',views.book_detail_path),
+    
+    path('movie/',include('movie.urls'))
 ]
