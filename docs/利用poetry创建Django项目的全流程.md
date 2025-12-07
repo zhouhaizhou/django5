@@ -212,6 +212,92 @@ poetry run python manage.py startapp book
 
 ---
 
+## ⚠️ 常见问题与解决方案
+
+#### 问题：启动服务器时出现数据库迁移警告
+
+**典型错误信息：**
+```bash
+You have 18 unapplied migration(s). Your project may not work properly until you apply the migrations for app(s): admin, auth, contenttypes, sessions.
+Run 'python manage.py migrate' to apply them.
+```
+
+**问题原因：**
+- 新创建的 Django 项目包含默认应用（admin, auth, contenttypes, sessions）
+- 这些应用需要数据库表，但还未创建数据库结构
+- `settings.py` 中的 `INSTALLED_APPS` 包含这些应用，但缺少对应的数据库表
+
+**为什么会出现这个问题？**
+
+1. **新创建的Django项目的特点**
+   - 当使用 `django-admin startproject` 创建项目时，只生成了项目文件结构，但没有创建数据库表
+   - Django不会自动创建数据库表，需要手动执行迁移命令
+   - 默认使用SQLite数据库（`db.sqlite3` 文件），初始状态下此文件为空
+
+2. **Django默认应用的依赖**
+   - `settings.py` 中的 `INSTALLED_APPS` 默认包含Django核心应用：
+     * `django.contrib.admin` - 管理后台功能
+     * `django.contrib.auth` - 用户认证系统
+     * `django.contrib.contenttypes` - 内容类型框架
+     * `django.contrib.sessions` - 会话管理
+   - 这些应用都需要对应的数据库表才能正常工作
+
+3. **常见的遗漏步骤**
+   - 初学者经常在创建项目后直接启动服务器
+   - 忘记执行 `python manage.py migrate` 初始化数据库
+   - 缺少对Django项目初始化流程的完整理解
+
+4. **数据库迁移机制说明**
+   - Django使用迁移（migrations）系统管理数据库结构变更
+   - 每个应用都有自己的迁移文件，记录数据库结构变化
+   - 未应用的迁移会导致数据库结构与代码期望不匹配
+
+**解决方案：**
+
+1. **立即执行数据库迁移**
+   ```bash
+   poetry run python manage.py migrate
+   ```
+
+2. **验证解决**
+   ```bash
+   poetry run python manage.py runserver
+   ```
+   
+   成功后应该不再出现迁移警告。
+
+**预期迁移输出：**
+```bash
+Operations to perform:
+  Apply all migrations: admin, auth, contenttypes, sessions
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  ...
+```
+
+**完整的项目初始化流程建议：**
+```bash
+# 1. 创建项目结构
+poetry run django-admin startproject mysite .
+
+# 2. 立即应用数据库迁移（重要！）
+poetry run python manage.py migrate
+
+# 3. 创建管理员账户（可选）
+poetry run python manage.py createsuperuser
+
+# 4. 启动服务器
+poetry run python manage.py runserver
+```
+
+> ✅ **最佳实践**：每次创建新项目或添加新应用后，都要及时运行 `migrate` 命令。
+
+---
+
 ## ❌ 注意事项
 
 - **不要混用 `venv` 和 Poetry**：如果你之前用 `python -m venv` 创建过虚拟环境，请删除它（`rm -rf venv`），Poetry 会自己管理。
