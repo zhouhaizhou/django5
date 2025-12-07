@@ -15,7 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path,include
+from django.urls import path,include,reverse
 from django.shortcuts import HttpResponse
 from book import views
 
@@ -23,13 +23,17 @@ from book import views
 # URL 与视图的映射
 
 def index(request):
+    # 体验路由反转的用法 http://127.0.0.1:8000/book/2  这种模式的路由
+    print(reverse('book_detail_path', kwargs={'book_id': 1}))
+    # 带有命名空间的
+    print(reverse('movie:movie_detail',kwargs={'movie_id':1}))
     return HttpResponse("欢迎学习Django")
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',index),
     path('book',views.book_detail_query_string),
-    path('book/<int:book_id>',views.book_detail_path),
+    path('book/<int:book_id>',views.book_detail_path,name='book_detail_path'),
     
     path('movie/',include('movie.urls'))
 ]
